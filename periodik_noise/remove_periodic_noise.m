@@ -23,7 +23,7 @@ peaks = bwareaopen(S > th, 5);
 notch_points = [u - cx, v - cy];
 
 % build notch filter (all arrays forced to M×N)
-D0 = 5;
+D0 = 8;
 [uGrid,vGrid] = meshgrid( (-floor(N/2)):(ceil(N/2)-1), ...
                           (-floor(M/2)):(ceil(M/2)-1) );
 H = ones(M, N);
@@ -36,8 +36,8 @@ for k = 1:size(notch_points,1)
     Dk2 = sqrt((uGrid + u0).^2 + (vGrid + v0).^2);
 
     % Gaussian notches that gently suppress only near the detected frequencies
-    notch = 1 - 0.9 * exp(-(Dk.^2)/(2*(D0^2))) .* exp(-(Dk2.^2)/(2*(D0^2)));
-
+    notch_strength = 1.0;  % full suppression
+    notch = 1 - notch_strength * exp(-(Dk.^2)/(2*(D0^2))) .* exp(-(Dk2.^2)/(2*(D0^2)));
     % Combine by multiplying
     H = H .* notch;
 end
@@ -46,11 +46,11 @@ end
 G = F .* H;
 clean_img = mat2gray(real(ifft2(ifftshift(G))));
 
-% % optional display
-% figure('Name','Periodic Noise Removal');
-% subplot(2,2,1); imshow(f,[]); title('Original');
-% subplot(2,2,2); imshow(S,[]); title('Fourier Spectrum');
-% subplot(2,2,3); imshow(peaks,[]); title('Detected Peaks');
-% subplot(2,2,4); imshow(clean_img,[]); title('Filtered');
-% fprintf('Detected %d notch points\n', size(notch_points,1));
+% optional display
+figure('Name','Periodic Noise Removal');
+subplot(2,2,1); imshow(f,[]); title('Original');
+subplot(2,2,2); imshow(S,[]); title('Fourier Spectrum');
+subplot(2,2,3); imshow(peaks,[]); title('Detected Peaks');
+subplot(2,2,4); imshow(clean_img,[]); title('Filtered');
+fprintf('Detected %d notch points\n', size(notch_points,1));
 end

@@ -71,7 +71,7 @@ end
 
 %% --- Load Image
 function load_image(fig)
-    [file, path] = uigetfile({'*.jpg;*.png;*.tif','Image Files'});
+    [file, path] = uigetfile({'*.jpeg;*.jpg;*.png;*.tif','Image Files'});
     if isequal(file,0)
         return;
     end
